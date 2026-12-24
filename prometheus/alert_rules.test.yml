@@ -1,0 +1,32 @@
+evaluation_interval: 1m
+
+rule_files:
+  - alert_rules.yml
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'credit_model_f1{dataset="current"}'
+        values: "0.70+0x3"
+      - series: 'credit_model_f1{dataset="reference"}'
+        values: "0.85+0x3"
+      - series: 'credit_model_f1_drop'
+        values: "0.15+0x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: CreditModelLowF1
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              dataset: current
+            exp_annotations:
+              summary: "F1 модели кредитного скоринга ниже 0.75"
+              description: "Текущий F1: 0.7. Проверьте качество данных и дрифт."
+      - eval_time: 2m
+        alertname: CreditModelF1Drop
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "F1 модели упал более чем на 0.05 относительно reference"
+              description: "Разница reference F1 и current F1: 0.15."

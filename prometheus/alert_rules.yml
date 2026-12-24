@@ -1,0 +1,19 @@
+groups:
+  - name: credit-model-quality
+    rules:
+      - alert: CreditModelLowF1
+        expr: credit_model_f1{dataset="current"} < 0.75
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "F1 модели кредитного скоринга ниже 0.75"
+          description: "Текущий F1: {{ $value }}. Проверьте качество данных и дрифт."
+      - alert: CreditModelF1Drop
+        expr: credit_model_f1_drop > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "F1 модели упал более чем на 0.05 относительно reference"
+          description: "Разница reference F1 и current F1: {{ $value }}."
